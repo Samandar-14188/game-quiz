@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream PC Builder & Ultimate Quiz</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b1329;
+            color: #f8fafc;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center justify-center relative overflow-x-hidden">
+
+    <!-- Neon Background Orbs -->
+    <div class="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <div class="w-full max-w-4xl glass-card rounded-[32px] p-6 md:p-8 shadow-2xl relative z-10">
+        
+        <!-- Header -->
+        <header class="text-center mb-8 border-b border-slate-800 pb-6">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-500/10 border border-indigo-500/20 rounded-full text-indigo-400 text-xs font-bold uppercase tracking-widest mb-3">
+                🎓 IT-Line 10-Dars: Final O'yin
+            </div>
+            <h1 class="text-3xl md:text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-slate-400">
+                IT LINE
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">Bilimingizni sinang va o'zingizga mos eng kuchli kompyuterni yig'ing!</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="flex gap-4 justify-center mb-8">
+            <button id="tabQuizBtn" onclick="switchTab('quiz')" class="px-6 py-3 bg-indigo-600 text-white font-bold rounded-2xl transition-all shadow-lg shadow-indigo-500/20">
+                🏆 Bilimlar Jangi (Viktorina)
+            </button>
+            <button id="tabBuildBtn" onclick="switchTab('build')" class="px-6 py-3 bg-slate-800 text-slate-400 hover:text-white font-bold rounded-2xl transition-all">
+                💻 Kompyuter Konstruktori
+            </button>
+        </div>
+
+        <!-- TAB 1: QUIZ GAME -->
+        <div id="quizTab" class="space-y-6">
+            <div class="flex justify-between items-center text-xs font-bold text-slate-400 mb-2">
+                <span id="quizCounter">Savol: 1/5</span>
+                <span id="quizScore" class="text-emerald-400">Ball: 0</span>
+            </div>
+            
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div id="quizProgress" class="h-full bg-gradient-to-r from-indigo-500 to-indigo-300 transition-all duration-300" style="width: 20%"></div>
+            </div>
+
+            <div class="bg-slate-950/80 p-8 rounded-2xl border border-slate-800 text-center min-h-[120px] flex items-center justify-center">
+                <p id="questionText" class="text-lg md:text-xl font-bold leading-relaxed">Yuklanmoqda...</p>
+            </div>
+
+            <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Options generated via JS -->
+            </div>
+        </div>
+
+        <!-- TAB 2: PC BUILDER -->
+        <div id="buildTab" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Parts Selector (8 cols) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="flex justify-between items-center bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                        <span class="text-sm font-bold text-slate-400">Sizning virtual byudjetingiz:</span>
+                        <span class="text-xl font-black text-emerald-400" id="budgetDisplay">$1000</span>
+                    </div>
+
+                    <!-- CPU -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest">🧠 Protsessor (CPU)</label>
+                        <select id="cpuSelect" onchange="calculateBuild()" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-2xl text-sm text-white outline-none focus:border-indigo-500">
+                            <option value="i3" data-price="120" data-perf="40">Intel Core i3 / Ryzen 3 (Sodda ishlar uchun) - $120</option>
+                            <option value="i5" data-price="220" data-perf="75" selected>Intel Core i5 / Ryzen 5 (Dasturlash va o'qish) - $220</option>
+                            <option value="i7" data-price="380" data-perf="98">Intel Core i7 / Ryzen 7 (Og'ir o'yinlar va 3D) - $380</option>
+                        </select>
+                    </div>
+
+                    <!-- RAM -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest">🗄️ Operativ Xotira (RAM)</label>
+                        <select id="ramSelect" onchange="calculateBuild()" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-2xl text-sm text-white outline-none focus:border-indigo-500">
+                            <option value="4" data-price="30" data-perf="30">4 GB RAM (Juda sekin, tavsiya etilmaydi) - $30</option>
+                            <option value="8" data-price="55" data-perf="65" selected>8 GB RAM (Ofis va oddiy darslar uchun) - $55</option>
+                            <option value="16" data-price="105" data-perf="95">16 GB RAM (Dasturlash va Chrome uchar bo'ladi) - $105</option>
+                        </select>
+                    </div>
+
+                    <!-- Storage (SSD vs HDD) -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest">💾 Doimiy Xotira (Storage)</label>
+                        <select id="storageSelect" onchange="calculateBuild()" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-2xl text-sm text-white outline-none focus:border-indigo-500">
+                            <option value="hdd" data-price="40" data-perf="20">1 TB HDD (Sekin, yuk mashinasi kabi) - $40</option>
+                            <option value="ssd256" data-price="50" data-perf="75">256 GB NVMe SSD (Tezkor, kichik hajm) - $50</option>
+                            <option value="ssd512" data-price="85" data-perf="98" selected>512 GB NVMe SSD (Tezkor va keng hajm) - $85</option>
+                        </select>
+                    </div>
+
+                    <!-- GPU -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest">🎮 Video Karta (Graphics)</label>
+                        <select id="gpuSelect" onchange="calculateBuild()" class="w-full bg-slate-900 border border-slate-800 p-4 rounded-2xl text-sm text-white outline-none focus:border-indigo-500">
+                            <option value="integrated" data-price="0" data-perf="35" selected>Integratsiyalashgan (Iris Xe / Vega - darslar uchun yetarli) - $0</option>
+                            <option value="gtx" data-price="180" data-perf="65">NVIDIA GTX 1650 (O'rta o'yinlar uchun) - $180</option>
+                            <option value="rtx" data-price="350" data-perf="98">NVIDIA RTX 4060 (Super o'yinlar va 3D render) - $350</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Live Performance Indicators (4 cols) -->
+                <div class="lg:col-span-5 bg-slate-950/80 p-6 rounded-3xl border border-slate-800 space-y-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold mb-4 text-indigo-400">Kompyuter Imkoniyatlari</h3>
+                        
+                        <div class="space-y-4">
+                            <!-- Programming Power -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span>💻 Dasturlash (VS Code, Python)</span>
+                                    <span id="progValue">70%</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                                    <div id="progBar" class="h-full bg-indigo-500" style="width: 70%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Gaming Power -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span>🎮 O'yinlar (Roblox, Minecraft, GTA)</span>
+                                    <span id="gameState">Pasaygan</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                                    <div id="gameBar" class="h-full bg-emerald-500" style="width: 35%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Office work -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span>📂 Ofis darslari (Word, Excel)</span>
+                                    <span id="officeValue">90%</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                                    <div id="officeBar" class="h-full bg-amber-500" style="width: 90%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-800 pt-4 space-y-3">
+                        <div class="flex justify-between font-bold text-sm">
+                            <span>Jami yig'ilgan summa:</span>
+                            <span id="totalCost" class="text-white">$360</span>
+                        </div>
+                        <p id="builderMessage" class="text-xs text-slate-500 italic">Ofis va oddiy dasturlash darslari uchun juda yaxshi noutbuk.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Tab system
+        function switchTab(tab) {
+            const quizTab = document.getElementById('quizTab');
+            const buildTab = document.getElementById('buildTab');
+            const quizBtn = document.getElementById('tabQuizBtn');
+            const buildBtn = document.getElementById('tabBuildBtn');
+
+            if (tab === 'quiz') {
+                quizTab.classList.remove('hidden');
+                buildTab.classList.add('hidden');
+                quizBtn.className = "px-6 py-3 bg-indigo-600 text-white font-bold rounded-2xl transition-all shadow-lg shadow-indigo-500/20";
+                buildBtn.className = "px-6 py-3 bg-slate-800 text-slate-400 hover:text-white font-bold rounded-2xl transition-all";
+            } else {
+                buildTab.classList.remove('hidden');
+                quizTab.classList.add('hidden');
+                buildBtn.className = "px-6 py-3 bg-indigo-600 text-white font-bold rounded-2xl transition-all shadow-lg shadow-indigo-500/20";
+                quizBtn.className = "px-6 py-3 bg-slate-800 text-slate-400 hover:text-white font-bold rounded-2xl transition-all";
+                calculateBuild();
+            }
+        }
+
+        // Quiz Logic
+        const questions = [
+            {
+                q: "Kompyuter texnik ko'rsatkichlarini chuqur tekshirish uchun qaysi dastur yoqiladi?",
+                options: ["calc", "notepad", "dxdiag", "paint"],
+                correct: 2
+            },
+            {
+                q: "Excelda kataklar ichidagi barcha sonlarni bir zumda qo'shib beradigan formula qaysi?",
+                options: ["=СРЗНАЧ()", "=СУММ()", "=МАКС()", "=СЧЁТ()"],
+                correct: 1
+            },
+            {
+                q: "Faqat siz belgilagan shartga to'g'ri keladigan kataklarni sanovchi funksiya qaysi?",
+                options: ["=СЧЁТ()", "=СЧЁТЕСЛИ()", "=ЕСЛИ()", "=ЦЕЛОЕ()"],
+                correct: 1
+            },
+            {
+                q: "Ikki sana o'rtasidagi farqni kun, oy yoki yilda chiqaradigan maxfiy formula qaysi?",
+                options: ["=ДАТА()", "=РАЗНДАТ()", "=СЕГОДНЯ()", "=СЧЁТ()"],
+                correct: 1
+            },
+            {
+                q: "Internetda xavfsiz bo'lish uchun parolingizda nimalar bo'lishi kerak?",
+                options: ["Faqat ismingiz", "Kamida 8 belgi, katta-kichik harf, son va belgi", "Faqat tug'ilgan yilingiz", "12345678"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            if (currentQuestion >= questions.length) {
+                document.getElementById('quizTab').innerHTML = `
+                    <div class="text-center py-10 space-y-4">
+                        <div class="text-6xl">🏆</div>
+                        <h2 class="text-2xl font-black">Tabriklaymiz!</h2>
+                        <p class="text-slate-400">Siz barcha o'tgan darslar bo'yicha imtihondan muvaffaqiyatli o'tdingiz!</p>
+                        <p class="text-xl font-bold text-emerald-400">To'plangan ball: ${score} / 100</p>
+                        <button onclick="location.reload()" class="px-6 py-3 bg-indigo-600 font-bold rounded-2xl mt-4">Qayta boshlash</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = questions[currentQuestion];
+            document.getElementById('questionText').textContent = q.q;
+            document.getElementById('quizCounter').textContent = `Savol: ${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('quizScore').textContent = `Ball: ${score}`;
+            document.getElementById('quizProgress').style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 bg-slate-900 border border-slate-800 hover:border-indigo-500/50 rounded-2xl font-semibold transition-all hover:bg-slate-900/50 active:scale-95";
+                btn.innerHTML = `<span class="text-indigo-400 mr-2 font-bold">${idx + 1}.</span> ${opt}`;
+                btn.onclick = () => selectOption(idx, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectOption(idx, btn) {
+            const q = questions[currentQuestion];
+            const buttons = document.getElementById('optionsContainer').getElementsByTagName('button');
+            for(let b of buttons) b.disabled = true;
+
+            if (idx === q.correct) {
+                btn.classList.add('border-emerald-500', 'bg-emerald-500/10', 'text-emerald-400');
+                score += 20;
+            } else {
+                btn.classList.add('border-rose-500', 'bg-rose-500/10', 'text-rose-400');
+                buttons[q.correct].classList.add('border-emerald-500', 'bg-emerald-500/10', 'text-emerald-400');
+            }
+
+            setTimeout(() => {
+                currentQuestion++;
+                loadQuestion();
+            }, 1800);
+        }
+
+        // PC Builder Logic
+        function calculateBuild() {
+            const cpu = document.getElementById('cpuSelect');
+            const ram = document.getElementById('ramSelect');
+            const storage = document.getElementById('storageSelect');
+            const gpu = document.getElementById('gpuSelect');
+
+            const cpuPrice = parseInt(cpu.options[cpu.selectedIndex].getAttribute('data-price'));
+            const ramPrice = parseInt(ram.options[ram.selectedIndex].getAttribute('data-price'));
+            const storagePrice = parseInt(storage.options[storage.selectedIndex].getAttribute('data-price'));
+            const gpuPrice = parseInt(gpu.options[gpu.selectedIndex].getAttribute('data-price'));
+
+            const cpuPerf = parseInt(cpu.options[cpu.selectedIndex].getAttribute('data-perf'));
+            const ramPerf = parseInt(ram.options[ram.selectedIndex].getAttribute('data-perf'));
+            const storagePerf = parseInt(storage.options[storage.selectedIndex].getAttribute('data-perf'));
+            const gpuPerf = parseInt(gpu.options[gpu.selectedIndex].getAttribute('data-perf'));
+
+            const total = cpuPrice + ramPrice + storagePrice + gpuPrice;
+            document.getElementById('totalCost').textContent = `$${total}`;
+
+            // Calculate Programming Power (Heavy on CPU & RAM)
+            const progPerf = Math.round((cpuPerf * 0.5) + (ramPerf * 0.4) + (storagePerf * 0.1));
+            document.getElementById('progValue').textContent = `${progPerf}%`;
+            document.getElementById('progBar').style.width = `${progPerf}%`;
+
+            // Calculate Gaming Power (Heavy on GPU & RAM)
+            const gamePerf = Math.round((gpuPerf * 0.6) + (ramPerf * 0.2) + (cpuPerf * 0.2));
+            document.getElementById('gameState').textContent = `${gamePerf}%`;
+            document.getElementById('gameBar').style.width = `${gamePerf}%`;
+
+            // Calculate Office Work (Word/Excel need decent Storage & RAM)
+            const officePerf = Math.round((storagePerf * 0.4) + (ramPerf * 0.3) + (cpuPerf * 0.3));
+            document.getElementById('officeValue').textContent = `${officePerf}%`;
+            document.getElementById('officeBar').style.width = `${officePerf}%`;
+
+            // Display friendly expert message
+            const msg = document.getElementById('builderMessage');
+            if (total > 800) {
+                msg.textContent = "🔥 Haqiqiy monstor kompyuter! Unda 3D grafikalar qilish, og'ir o'yinlar o'ynash va dasturlash uchadi.";
+                msg.className = "text-xs text-emerald-400 font-bold";
+            } else if (storage.value === 'hdd') {
+                msg.textContent = "⚠️ Ogohlantirish! HDD xotirasi sababli kompyuteringiz juda sekin ishlaydi. Iltimos, SSD tanlang.";
+                msg.className = "text-xs text-rose-400 font-bold";
+            } else if (ram.value === '4') {
+                msg.textContent = "⚠️ RAM juda kam. VS Code va Google Chromeni birga ochsangiz, kompyuter qotib qoladi.";
+                msg.className = "text-xs text-amber-400 font-bold";
+            } else {
+                msg.textContent = "✅ Ofis ishlari, darslar va dasturlashni boshlash uchun eng optimal va oqilona tanlov!";
+                msg.className = "text-xs text-slate-400 italic";
+            }
+        }
+
+        // Initialize quiz
+        loadQuestion();
+    </script>
+</body>
+</html>
